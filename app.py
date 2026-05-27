@@ -1,47 +1,71 @@
-from flask import Flask, jsonify, request 
+from flask import Flask, request, jsonify
 from datetime import datetime
-import json, os
+import socket
 
 app = Flask(__name__)
-DB = 'peritajes.json'
 
-def handle_db(data=None):
-    if data is None:
-        return json.load(open(DB)) if os.path.exists(DB) else []
-    with open(DB, 'w') as f:
-        json.dump(data, f)
+# Inventario inventado
+registros = {
+    "servidor": "ruiz-server",
+    "hora_servidor": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+    "inventario": [
+        {
+            "placa": "ABC123",
+            "modelo": "Yamaha FZ",
+            "color": "Negro"
+        },
+        {
+            "placa": "XYZ789",
+            "modelo": "Honda CB190R",
+            "color": "Rojo"
+        }
+    ]
+}
 
-@app.route('/api/peritajes', methods=['GET','POST'])
-def peritajes():
+# Lista de peritajes
+peritajes = [
+    {
+        "placa": "NSRS3057"
+    }
+]
 
-    datos = handle_db()
+# Ruta GET inventario
+@app.route('/api/registros', methods=['GET'])
+def obtener_registros():
+    return jsonify(registros)
 
-    if request.method == 'POST':
+# Ruta GET peritajes
+@app.route('/api/peritajes', methods=['GET'])
+def obtener_peritajes():
+    return jsonify(peritajes)
 
-        nuevo = request.get_json()
-
-        # HOTFIX DE PRODUCCION
-        if 'placa' in nuevo:
-            nuevo['placa'] = nuevo['placa'].upper()
-
-        nuevo['fecha'] = datetime.now().strftime("%H:%M:%S")
-
-        datos.append(nuevo)
-
-        handle_db(datos)
-
-        return jsonify({"msj": "OK"}), 201
-
-    return jsonify(datos)
-
+# NUEVA RUTA INVENTARIO
 @app.route('/api/inventario', methods=['GET'])
 def inventario():
-    inventario = [
-        {"producto": "Aceite", "stock": 10},
-        {"producto": "Llantas", "stock": 5}
-    ]
-    return jsonify(inventario)
+    return jsonify({
+        "mensaje": "Inventario en desarrollo",
+        "repuestos": [
+            "Aceite",
+            "Bujias",
+            "Filtros"
+        ]
+    })
 
-if __name__ == "__main__":
-    app.run(host='0.0.0.0', port=8000)
+# Ruta POST peritajes
+@app.route('/api/peritajes', methods=['POST'])
+def registrar_peritaje():
+    data = request.json
 
+    nueva_moto = {
+        "placa": data["placa"].upper()
+    }
+
+    peritajes.append(nueva_moto)
+
+    return jsonify({
+        "mensaje": "Moto registrada correctamente",
+        "datos": nueva_moto
+    }), 201
+
+if __name__ == '__main__':
+    app.run(debug=True, host='0.0.0.0', port=8000)
