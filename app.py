@@ -6,7 +6,7 @@ app = Flask(__name__)
 
 # Inventario inventado
 registros = {
-    "servidor": "ruiz-server",
+    "servidor": "portuguez-server",
     "hora_servidor": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     "inventario": [
         {
